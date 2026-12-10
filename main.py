@@ -130,6 +130,8 @@ def initialize_database():
 
         columns = [column["name"] for column in cursor.fetchall()]
 
+    # Add missing columns if necessary
+
     if "pinned" not in columns:
 
         cursor.execute("""
@@ -151,12 +153,31 @@ def initialize_database():
             ADD COLUMN updated_at TEXT
         """)
 
-    cursor.execute("""
-        UPDATE notes
-        SET created_at = COALESCE(created_at, CURRENT_TIMESTAMP),
-            updated_at = COALESCE(updated_at, created_at, CURRENT_TIMESTAMP)
-        WHERE created_at IS NULL OR updated_at IS NULL
-    """)
+    # FIX: Use the correct timestamp type for each database
+
+    if USE_POSTGRES:
+
+        cursor.execute("""
+            UPDATE notes
+            SET created_at = COALESCE(created_at, CURRENT_TIMESTAMP::TEXT),
+                updated_at = COALESCE(
+                    updated_at,
+                    created_at,
+                    CURRENT_TIMESTAMP::TEXT
+                )
+            WHERE created_at IS NULL OR updated_at IS NULL
+        """)
+
+    else:
+
+        cursor.execute("""
+            UPDATE notes
+            SET created_at = COALESCE(created_at, CURRENT_TIMESTAMP),
+                updated_at = COALESCE(updated_at, created_at, CURRENT_TIMESTAMP)
+            WHERE created_at IS NULL OR updated_at IS NULL
+        """)
+
+    # Get all notes to standardize timestamps
 
     cursor.execute("""
         SELECT id, created_at, updated_at
