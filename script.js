@@ -38,6 +38,10 @@ const exportMenu = document.querySelector("#exportMenu");
 
 const dateElement = document.querySelector(".date");
 
+// Empty state elements
+const editorContainer = document.querySelector(".editor");
+const emptyNewNoteButton = document.querySelector(".empty-new-note");
+
 
 // ===================================
 // 3. STORE NOTES
@@ -50,6 +54,8 @@ let selectedNoteId = null;
 let saveTimer = null;
 
 let isLoadingNote = false;
+
+let isCreatingNote = false;
 
 // Prevent simultaneous database updates
 let saveQueue = Promise.resolve();
@@ -564,6 +570,9 @@ const editor = new Editor({
 
     element: noteContent,
 
+    // Start with editing disabled
+    editable: false,
+
     extensions: [
 
         StarterKit,
@@ -602,7 +611,58 @@ const editor = new Editor({
 
 
 // ===================================
-// 12. OPEN A NOTE
+// 12. ENABLE / DISABLE NOTE EDITOR
+// ===================================
+
+function setNoteEditorEnabled(enabled) {
+
+    // Enable or disable the editor
+
+    editor.setEditable(enabled);
+
+    // Enable or disable title input
+
+    titleInput.disabled = !enabled;
+
+    // Enable or disable formatting buttons
+
+    const buttons = formatToolbar.querySelectorAll("button");
+
+    buttons.forEach(function (button) {
+
+        button.disabled = !enabled;
+
+    });
+
+}
+
+
+// Initially disable everything
+
+setNoteEditorEnabled(false);
+
+
+// ===================================
+// 12.5 EMPTY STATE VISIBILITY
+// ===================================
+
+function setEmptyStateMode(enabled) {
+
+    editorContainer.classList.toggle(
+        "empty-state-mode",
+        enabled
+    );
+
+}
+
+
+// Initially show the welcome screen
+
+setEmptyStateMode(true);
+
+
+// ===================================
+// 13. OPEN A NOTE
 // ===================================
 
 function openNote(id) {
@@ -616,6 +676,14 @@ function openNote(id) {
     clearTimeout(saveTimer);
 
     selectedNoteId = id;
+
+    // Hide welcome screen
+
+    setEmptyStateMode(false);
+
+    // Enable editing when a note is opened
+
+    setNoteEditorEnabled(true);
 
     isLoadingNote = true;
 
@@ -638,7 +706,7 @@ function openNote(id) {
 
 
 // ===================================
-// 13. SAVE CURRENT NOTE
+// 14. SAVE CURRENT NOTE
 // ===================================
 
 function saveCurrentNote() {
@@ -669,7 +737,7 @@ function saveCurrentNote() {
 
 
 // ===================================
-// 14. SAVE NOTE TO BACKEND
+// 15. SAVE NOTE TO BACKEND
 // ===================================
 
 function saveNoteToBackend(note) {
@@ -730,7 +798,7 @@ function saveNoteToBackend(note) {
 
 
 // ===================================
-// 15. FLUSH PENDING SAVE
+// 16. FLUSH PENDING SAVE
 // ===================================
 
 async function flushPendingSave() {
@@ -757,14 +825,28 @@ async function flushPendingSave() {
 
 
 // ===================================
-// 16. CREATE A NEW NOTE
+// 17. CREATE A NEW NOTE
 // ===================================
 
-newNoteButton.addEventListener("click", async function () {
+async function createNewNote() {
 
-    await flushPendingSave();
+    // Prevent duplicate note creation
+
+    if (isCreatingNote) return;
+
+    isCreatingNote = true;
+
+    newNoteButton.disabled = true;
+
+    if (emptyNewNoteButton) {
+        emptyNewNoteButton.disabled = true;
+    }
 
     try {
+
+        // Save the current note before creating another
+
+        await flushPendingSave();
 
         const newNote = await createNoteInAPI({
 
@@ -793,6 +875,8 @@ newNoteButton.addEventListener("click", async function () {
 
         searchResults = null;
 
+        // Open the newly created note
+
         openNote(newNote.id);
 
         titleInput.focus();
@@ -803,13 +887,40 @@ newNoteButton.addEventListener("click", async function () {
 
         alert("Could not create note. Check your backend.");
 
+    } finally {
+
+        isCreatingNote = false;
+
+        newNoteButton.disabled = false;
+
+        if (emptyNewNoteButton) {
+            emptyNewNoteButton.disabled = false;
+        }
+
     }
 
-});
+}
+
+
+// Sidebar New Note button
+
+newNoteButton.addEventListener("click", createNewNote);
+
+
+// Empty-state Create New Note button
+
+if (emptyNewNoteButton) {
+
+    emptyNewNoteButton.addEventListener(
+        "click",
+        createNewNote
+    );
+
+}
 
 
 // ===================================
-// 17. SIDEBAR CLICK EVENTS
+// 18. SIDEBAR CLICK EVENTS
 // ===================================
 
 notesList.addEventListener("click", async function (event) {
@@ -929,6 +1040,14 @@ notesList.addEventListener("click", async function (event) {
 
                     isLoadingNote = false;
 
+                    // Disable editor because no notes remain
+
+                    setNoteEditorEnabled(false);
+
+                    // Show welcome screen again
+
+                    setEmptyStateMode(true);
+
                     setSaveStatus("● No note selected", "");
 
                     displayNotes(searchInput.value.trim(), searchResults || notes);
@@ -970,7 +1089,7 @@ notesList.addEventListener("click", async function (event) {
 
 
 // ===================================
-// 18. SAVE TITLE CHANGES
+// 19. SAVE TITLE CHANGES
 // ===================================
 
 titleInput.addEventListener("input", function () {
@@ -981,7 +1100,7 @@ titleInput.addEventListener("input", function () {
 
 
 // ===================================
-// 19. BACKEND SEARCH
+// 20. BACKEND SEARCH
 // ===================================
 
 searchInput.addEventListener("input", function () {
@@ -1048,7 +1167,7 @@ searchInput.addEventListener("input", function () {
 
 
 // ===================================
-// 20. SORT NOTES
+// 21. SORT NOTES
 // ===================================
 
 sortSelect.addEventListener("change", function () {
@@ -1062,7 +1181,7 @@ sortSelect.addEventListener("change", function () {
 
 
 // ===================================
-// 21. UPDATE TOOLBAR APPEARANCE
+// 22. UPDATE TOOLBAR APPEARANCE
 // ===================================
 
 function updateToolbar() {
@@ -1109,7 +1228,7 @@ function updateToolbar() {
 
 
 // ===================================
-// 22. FORMATTING TOOLBAR
+// 23. FORMATTING TOOLBAR
 // ===================================
 
 formatToolbar.addEventListener("mousedown", function (event) {
@@ -1126,6 +1245,12 @@ formatToolbar.addEventListener("click", function (event) {
     const button = event.target.closest("button");
 
     if (!button) return;
+
+    // Do nothing if no note is selected
+
+    if (selectedNoteId === null || button.disabled) {
+        return;
+    }
 
     const command = button.dataset.command;
 
@@ -1159,7 +1284,7 @@ formatToolbar.addEventListener("click", function (event) {
 
 
 // ===================================
-// 23. DARK MODE
+// 24. DARK MODE
 // ===================================
 
 const savedTheme = localStorage.getItem("notez-theme");
@@ -1201,7 +1326,7 @@ themeToggle.addEventListener("click", function () {
 
 
 // ===================================
-// 24. EXPORT: PREPARE NOTES
+// 25. EXPORT: PREPARE NOTES
 // ===================================
 
 async function prepareExport() {
@@ -1212,7 +1337,7 @@ async function prepareExport() {
 
 
 // ===================================
-// 25. EXPORT: CONVERT HTML TO TEXT
+// 26. EXPORT: CONVERT HTML TO TEXT
 // ===================================
 
 function getExportText(html) {
@@ -1279,7 +1404,7 @@ function getExportText(html) {
 
 
 // ===================================
-// 26. EXPORT: DOWNLOAD TEXT FILE
+// 27. EXPORT: DOWNLOAD TEXT FILE
 // ===================================
 
 function downloadTextFile(content, filename) {
@@ -1313,7 +1438,7 @@ function downloadTextFile(content, filename) {
 
 
 // ===================================
-// 27. EXPORT: CURRENT NOTE AS TXT
+// 28. EXPORT: CURRENT NOTE AS TXT
 // ===================================
 
 async function exportCurrentTXT() {
@@ -1350,7 +1475,7 @@ async function exportCurrentTXT() {
 
 
 // ===================================
-// 28. EXPORT: ALL NOTES AS TXT
+// 29. EXPORT: ALL NOTES AS TXT
 // ===================================
 
 async function exportAllTXT() {
@@ -1384,7 +1509,7 @@ async function exportAllTXT() {
 
 
 // ===================================
-// 29. EXPORT: ADD TEXT TO PDF
+// 30. EXPORT: ADD TEXT TO PDF
 // ===================================
 
 function addPDFText(doc, text, x, y, maxWidth, fontSize) {
@@ -1420,7 +1545,7 @@ function addPDFText(doc, text, x, y, maxWidth, fontSize) {
 
 
 // ===================================
-// 30. EXPORT: CREATE PDF
+// 31. EXPORT: CREATE PDF
 // ===================================
 
 function exportPDF(notesToExport, filename) {
@@ -1526,7 +1651,7 @@ function exportPDF(notesToExport, filename) {
 
 
 // ===================================
-// 31. EXPORT: CURRENT NOTE AS PDF
+// 32. EXPORT: CURRENT NOTE AS PDF
 // ===================================
 
 async function exportCurrentPDF() {
@@ -1555,7 +1680,7 @@ async function exportCurrentPDF() {
 
 
 // ===================================
-// 32. EXPORT: ALL NOTES AS PDF
+// 33. EXPORT: ALL NOTES AS PDF
 // ===================================
 
 async function exportAllPDF() {
@@ -1576,7 +1701,7 @@ async function exportAllPDF() {
 
 
 // ===================================
-// 33. EXPORT MENU EVENTS
+// 34. EXPORT MENU EVENTS
 // ===================================
 
 exportToggle.addEventListener("click", function (event) {
@@ -1647,7 +1772,7 @@ document.addEventListener("click", function (event) {
 
 
 // ===================================
-// 34. INITIALIZE APPLICATION
+// 35. INITIALIZE APPLICATION
 // ===================================
 
 async function initializeApp() {
@@ -1656,7 +1781,7 @@ async function initializeApp() {
 
     try {
 
-        // Load notes from SQLite
+        // Load notes from the hosted database
 
         notes = await getNotesFromAPI();
 
@@ -1703,6 +1828,10 @@ async function initializeApp() {
 
             selectedNoteId = null;
 
+            // Disable editor when there are no notes
+
+            setNoteEditorEnabled(false);
+
             titleInput.value = "";
 
             isLoadingNote = true;
@@ -1710,6 +1839,10 @@ async function initializeApp() {
             editor.commands.setContent("<p></p>", false);
 
             isLoadingNote = false;
+
+            // Show welcome screen
+
+            setEmptyStateMode(true);
 
             setSaveStatus("● No note selected", "");
 
@@ -1725,7 +1858,7 @@ async function initializeApp() {
 
         alert(
             "Could not connect to NoteZ backend!\n\n" +
-            "Make sure FastAPI is running at http://127.0.0.1:8000"
+            "Please check your internet connection and try again."
         );
 
     }
@@ -1734,7 +1867,7 @@ async function initializeApp() {
 
 
 // ===================================
-// 35. START APPLICATION
+// 36. START APPLICATION
 // ===================================
 
 if (document.readyState === "loading") {
@@ -1749,7 +1882,7 @@ if (document.readyState === "loading") {
 
 
 // ===================================
-// 36. SAVE BEFORE LEAVING
+// 37. SAVE BEFORE LEAVING
 // ===================================
 
 window.addEventListener("beforeunload", function () {
