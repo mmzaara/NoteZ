@@ -1,0 +1,16 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Database
+notes.db
+notes.db-journal
+notes.db-wal
+notes.db-shm
+
+# Environment variables
+.env
+
+# IDE
+.vscode/

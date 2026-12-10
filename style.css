@@ -1,0 +1,1091 @@
+
+/* ===================================
+   GENERAL
+=================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', sans-serif;
+    color: #292b45;
+
+    position: relative;
+    isolation: isolate;
+    overflow-x: hidden;
+
+    background: linear-gradient(
+        135deg,
+        #c8b9ed,
+        #aebce9,
+        #d2b5e9,
+        #a6b9e8
+    );
+
+    background-size: 300% 300%;
+    animation: backgroundFlow 12s ease infinite;
+}
+
+
+/* ===================================
+   MAIN LAYOUT
+=================================== */
+
+.container {
+    display: flex;
+    min-height: 100vh;
+    padding: 22px;
+    gap: 22px;
+}
+
+
+/* ===================================
+   SIDEBAR
+=================================== */
+
+.sidebar {
+    width: 260px;
+    min-width: 260px;
+
+    background: #ffffff;
+
+    border-radius: 20px;
+    padding: 28px 20px;
+
+    display: flex;
+    flex-direction: column;
+
+    box-shadow: 0 5px 25px rgba(42, 35, 80, 0.04);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 45px;
+}
+
+.brand h2 {
+    margin: 0;
+    font-size: 25px;
+    letter-spacing: -1px;
+    color: #34315e;
+}
+
+.brand-icon {
+    background: #eeeaff;
+    color: #7966d9;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 20px;
+}
+
+.sidebar-label {
+    color: #aaa7bd;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 17px;
+}
+
+
+/* ===================================
+   NEW NOTE BUTTON
+=================================== */
+
+.new-note {
+    background: #7665d6;
+    color: white;
+
+    border: none;
+    padding: 14px;
+
+    border-radius: 11px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.new-note:hover {
+    background: #6251c2;
+    transform: translateY(-2px);
+}
+
+
+/* ===================================
+   NOTES LIST
+=================================== */
+
+.notes-section {
+    margin-top: 38px;
+}
+
+.note-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    padding: 13px 10px;
+
+    border-radius: 11px;
+    margin-bottom: 8px;
+
+    color: #77738e;
+    cursor: pointer;
+
+    border-left: 3px solid transparent;
+}
+
+.note-item.active {
+    background: #f0edff;
+    color: #6858c5;
+}
+
+.note-item h4 {
+    margin: 0 0 5px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.note-item p {
+    margin: 0;
+    font-size: 11px;
+    color: #aaa7bd;
+}
+
+.note-info {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.note-info h4,
+.note-info p {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding-top: 25px;
+
+    color: #aaa7bd;
+    font-size: 11px;
+    text-align: center;
+}
+
+
+/* ===================================
+   PIN AND DELETE BUTTONS
+=================================== */
+
+.pin-note,
+.delete-note {
+    background: transparent;
+    border: none;
+
+    cursor: pointer;
+    padding: 5px;
+
+    opacity: 0;
+    transition: 0.2s ease;
+
+    border-radius: 6px;
+}
+
+.pin-note {
+    color: #a8a0b8;
+    font-size: 15px;
+}
+
+.delete-note {
+    color: #a8a0b8;
+    font-size: 19px;
+}
+
+.note-item:hover .pin-note,
+.note-item:hover .delete-note {
+    opacity: 1;
+}
+
+.note-item.pinned .pin-note {
+    opacity: 1;
+    color: #b69af5;
+}
+
+.pin-note:hover {
+    background: rgba(152, 117, 220, 0.15);
+    transform: scale(1.15);
+}
+
+.delete-note:hover {
+    color: #ff6b81;
+    transform: scale(1.15);
+}
+
+.note-item.pinned {
+    border-left: 3px solid #9875dc;
+}
+
+
+/* ===================================
+   SEARCH
+=================================== */
+
+.search-input {
+    display: block;
+    width: 100%;
+    height: 42px;
+
+    padding: 10px 14px;
+    margin: 12px 0 18px;
+
+    border: 1px solid #e8e4f2;
+    border-radius: 10px;
+
+    outline: none;
+    background: #f8f7fc;
+
+    color: #302b45;
+    font-family: inherit;
+    font-size: 13px;
+
+    transition: all 0.3s ease;
+}
+
+.search-input::placeholder {
+    color: #aaa5bb;
+}
+
+.search-input:focus {
+    border-color: #9875dc;
+    background: white;
+
+    box-shadow: 0 0 0 3px rgba(152, 117, 220, 0.1);
+}
+
+
+/* ===================================
+   MAIN CONTENT
+=================================== */
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* ===================================
+   TOP BAR
+=================================== */
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 8px 12px 22px;
+
+    color: #9995ac;
+    font-size: 13px;
+}
+
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.profile {
+    width: 36px;
+    height: 36px;
+
+    border-radius: 50%;
+
+    background: #e5dfff;
+    color: #6858c5;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-weight: 700;
+}
+
+
+/* ===================================
+   EDITOR
+=================================== */
+
+.editor {
+    background: white;
+    border-radius: 20px;
+
+    padding: 45px 55px;
+
+    flex: 1;
+    min-height: 600px;
+
+    display: flex;
+    flex-direction: column;
+
+    box-shadow: 0 5px 25px rgba(42, 35, 80, 0.04);
+}
+
+.editor-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 45px;
+}
+
+.category {
+    color: #8b7bdc;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.save-status {
+    font-size: 12px;
+    transition: 0.3s ease;
+}
+
+.save-status.unsaved {
+    color: #e6a23c;
+}
+
+.save-status.saving {
+    color: #8b7bd8;
+}
+
+.save-status.saved {
+    color: #55b88a;
+}
+
+.title-input {
+    width: 100%;
+
+    border: none;
+    outline: none;
+
+    font-size: 34px;
+    font-weight: 700;
+
+    color: #34315e;
+    font-family: inherit;
+}
+
+.title-input::placeholder {
+    color: #d2cfdd;
+}
+
+.date {
+    font-size: 10px;
+    letter-spacing: 1.3px;
+
+    color: #b4b0c3;
+
+    margin-top: 20px;
+    margin-bottom: 35px;
+}
+
+
+/* ===================================
+   FORMATTING TOOLBAR
+=================================== */
+
+.format-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 10px 0;
+    margin-top: 18px;
+
+    border-bottom: 1px solid rgba(152, 117, 220, 0.2);
+}
+
+.format-toolbar button {
+    min-width: 34px;
+    height: 32px;
+
+    padding: 0 9px;
+
+    border: none;
+    border-radius: 7px;
+
+    background: transparent;
+    color: #77718d;
+
+    font-size: 13px;
+    cursor: pointer;
+
+    transition: 0.2s ease;
+}
+
+.format-toolbar button:hover {
+    background: rgba(152, 117, 220, 0.15);
+    color: #9875dc;
+}
+
+.format-toolbar button.active {
+    background: rgba(152, 117, 220, 0.2);
+    color: #9875dc;
+
+    box-shadow: inset 0 0 0 1px rgba(152, 117, 220, 0.35);
+}
+
+.toolbar-divider {
+    width: 1px;
+    height: 20px;
+
+    background: rgba(152, 117, 220, 0.25);
+    margin: 0 4px;
+}
+
+
+/* ===================================
+   TIPTAP EDITOR
+=================================== */
+
+.note-content {
+    flex: 1;
+    width: 100%;
+    min-height: 300px;
+
+    padding: 18px 0;
+
+    background: transparent;
+    color: #302b45;
+
+    overflow-y: auto;
+    cursor: text;
+}
+
+.note-content .tiptap {
+    min-height: 280px;
+
+    outline: none;
+
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.8;
+
+    color: #68657c;
+    font-weight: 400;
+}
+
+.note-content .tiptap p {
+    margin: 0 0 12px;
+    font-weight: 400;
+}
+
+.note-content .tiptap strong {
+    font-weight: 700;
+}
+
+
+/* PLACEHOLDER */
+
+.note-content .tiptap p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+
+    color: #9992aa;
+
+    float: left;
+    height: 0;
+
+    pointer-events: none;
+}
+
+
+/* HEADINGS */
+
+.note-content .tiptap h1 {
+    font-size: 27px;
+    line-height: 1.4;
+
+    color: #493d68;
+
+    margin: 15px 0;
+}
+
+.note-content .tiptap h2 {
+    font-size: 21px;
+    line-height: 1.5;
+
+    color: #62547f;
+
+    margin: 12px 0;
+}
+
+
+/* LISTS */
+
+.note-content .tiptap ul {
+    padding-left: 25px;
+    margin: 10px 0;
+}
+
+.note-content .tiptap li {
+    padding-left: 5px;
+}
+
+.note-content .tiptap li p {
+    margin: 0;
+}
+
+
+/* ===================================
+   FOOTER
+=================================== */
+
+.editor-footer {
+    display: flex;
+    justify-content: space-between;
+
+    border-top: 1px solid #f0eef5;
+
+    padding-top: 20px;
+    margin-top: 25px;
+
+    color: #b4b0c3;
+    font-size: 11px;
+}
+
+
+/* ===================================
+   ANIMATED BACKGROUND
+=================================== */
+
+body::before {
+    content: "";
+
+    position: fixed;
+
+    width: 650px;
+    height: 650px;
+
+    top: -180px;
+    left: -150px;
+
+    background: radial-gradient(
+        circle,
+        rgba(153, 91, 255, 0.75) 0%,
+        rgba(177, 124, 255, 0.45) 35%,
+        transparent 70%
+    );
+
+    filter: blur(35px);
+
+    animation: purpleFloat 9s ease-in-out infinite alternate;
+
+    pointer-events: none;
+    z-index: -1;
+}
+
+body::after {
+    content: "";
+
+    position: fixed;
+
+    width: 700px;
+    height: 700px;
+
+    right: -180px;
+    bottom: -200px;
+
+    background: radial-gradient(
+        circle,
+        rgba(72, 133, 255, 0.75) 0%,
+        rgba(115, 158, 255, 0.4) 40%,
+        transparent 70%
+    );
+
+    filter: blur(40px);
+
+    animation: blueFloat 11s ease-in-out infinite alternate;
+
+    pointer-events: none;
+    z-index: -1;
+}
+
+
+/* ===================================
+   ANIMATIONS
+=================================== */
+
+@keyframes backgroundFlow {
+
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+
+}
+
+@keyframes purpleFloat {
+
+    0% {
+        transform: translate(0, 0) scale(1);
+    }
+
+    50% {
+        transform: translate(180px, 100px) scale(1.2);
+    }
+
+    100% {
+        transform: translate(80px, 220px) scale(0.9);
+    }
+
+}
+
+@keyframes blueFloat {
+
+    0% {
+        transform: translate(0, 0) scale(1);
+    }
+
+    50% {
+        transform: translate(-180px, -120px) scale(1.2);
+    }
+
+    100% {
+        transform: translate(-80px, -220px) scale(0.9);
+    }
+
+}
+
+
+/* ===================================
+   DARK MODE BUTTON
+=================================== */
+
+.theme-toggle {
+    width: 36px;
+    height: 36px;
+
+    border: 1px solid rgba(152, 117, 220, 0.25);
+    border-radius: 50%;
+
+    background: rgba(255, 255, 255, 0.65);
+    color: #6858c5;
+
+    font-size: 19px;
+    cursor: pointer;
+
+    transition: 0.3s ease;
+}
+
+.theme-toggle:hover {
+    background: #e9e2ff;
+    transform: rotate(20deg);
+}
+
+
+/* ===================================
+   DARK MODE
+=================================== */
+
+body.dark-mode {
+    color: #e6e1f5;
+
+    background: linear-gradient(
+        135deg,
+        #17152b,
+        #22203d,
+        #19172e,
+        #252044
+    );
+
+    background-size: 300% 300%;
+}
+
+body.dark-mode .sidebar,
+body.dark-mode .editor {
+    background: #211f36;
+
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+body.dark-mode .brand h2 {
+    color: #eeeaff;
+}
+
+body.dark-mode .brand-icon {
+    background: #353052;
+    color: #b5a4ff;
+}
+
+body.dark-mode .sidebar-label {
+    color: #8983a7;
+}
+
+body.dark-mode .note-item {
+    color: #b0aac8;
+}
+
+body.dark-mode .note-item.active {
+    background: #353052;
+    color: #c0b2ff;
+}
+
+body.dark-mode .note-item p {
+    color: #85809e;
+}
+
+body.dark-mode .search-input {
+    background: #2c2944;
+    border-color: #403b5d;
+    color: #eeeaff;
+}
+
+body.dark-mode .search-input::placeholder {
+    color: #8983a7;
+}
+
+body.dark-mode .search-input:focus {
+    background: #302c49;
+    border-color: #9b85ec;
+}
+
+body.dark-mode .topbar {
+    color: #aaa4c5;
+}
+
+body.dark-mode .profile {
+    background: #393354;
+    color: #c5b7ff;
+}
+
+body.dark-mode .theme-toggle {
+    background: #393354;
+    border-color: #514875;
+    color: #e2d5ff;
+}
+
+body.dark-mode .theme-toggle:hover {
+    background: #4a426c;
+}
+
+body.dark-mode .title-input {
+    background: transparent;
+    color: #eeeaff;
+}
+
+body.dark-mode .title-input::placeholder {
+    color: #77718f;
+}
+
+body.dark-mode .date {
+    color: #8983a7;
+}
+
+body.dark-mode .category {
+    color: #b5a4ff;
+}
+
+body.dark-mode .format-toolbar {
+    border-bottom-color: #403b5d;
+}
+
+body.dark-mode .format-toolbar button {
+    color: #b0aac8;
+}
+
+body.dark-mode .format-toolbar button:hover,
+body.dark-mode .format-toolbar button.active {
+    background: #393354;
+    color: #c5b7ff;
+}
+
+body.dark-mode .toolbar-divider {
+    background: #514875;
+}
+
+body.dark-mode .note-content {
+    color: #d0cbe0;
+}
+
+body.dark-mode .note-content .tiptap {
+    color: #d0cbe0;
+}
+
+body.dark-mode .note-content .tiptap h1 {
+    color: #e4d9ff;
+}
+
+body.dark-mode .note-content .tiptap h2 {
+    color: #c5b7ff;
+}
+
+body.dark-mode .editor-footer {
+    border-top-color: #403b5d;
+    color: #8983a7;
+}
+
+body.dark-mode .sidebar-footer {
+    color: #8983a7;
+}
+
+body.dark-mode .save-status {
+    color: #8edbb5;
+}
+
+body.dark-mode .save-status.unsaved {
+    color: #f0bb70;
+}
+
+body.dark-mode .save-status.saving {
+    color: #b5a4ff;
+}
+
+body.dark-mode .pin-note {
+    color: #b5a4ff;
+}
+
+body.dark-mode .delete-note {
+    color: #d28b9b;
+}
+
+
+/* DARK MODE BACKGROUND */
+
+body.dark-mode::before {
+    background: radial-gradient(
+        circle,
+        rgba(116, 73, 210, 0.45) 0%,
+        rgba(100, 65, 170, 0.2) 40%,
+        transparent 70%
+    );
+}
+
+body.dark-mode::after {
+    background: radial-gradient(
+        circle,
+        rgba(54, 104, 210, 0.4) 0%,
+        rgba(75, 105, 190, 0.2) 40%,
+        transparent 70%
+    );
+}
+
+
+/* ===================================
+   EXPORT MENU
+=================================== */
+
+.export-container {
+    position: relative;
+}
+
+.export-toggle {
+    height: 36px;
+    padding: 0 13px;
+
+    border: 1px solid rgba(152, 117, 220, 0.25);
+    border-radius: 9px;
+
+    background: rgba(255, 255, 255, 0.65);
+    color: #6858c5;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.export-toggle:hover {
+    background: #e9e2ff;
+}
+
+.export-menu {
+    display: none;
+
+    position: absolute;
+    top: 45px;
+    right: 0;
+
+    width: 190px;
+    padding: 7px;
+
+    background: white;
+
+    border: 1px solid #eee9f7;
+    border-radius: 12px;
+
+    box-shadow: 0 8px 25px rgba(42, 35, 80, 0.15);
+
+    z-index: 20;
+}
+
+.export-menu.show {
+    display: block;
+}
+
+.export-menu button {
+    display: block;
+    width: 100%;
+
+    padding: 10px;
+
+    border: none;
+    border-radius: 7px;
+
+    background: transparent;
+    color: #514b6d;
+
+    text-align: left;
+
+    font-family: inherit;
+    font-size: 12px;
+
+    cursor: pointer;
+}
+
+.export-menu button:hover {
+    background: #f0edff;
+    color: #6858c5;
+}
+
+.export-divider {
+    height: 1px;
+    background: #eee9f7;
+    margin: 5px 0;
+}
+
+
+/* DARK MODE EXPORT */
+
+body.dark-mode .export-toggle {
+    background: #393354;
+    border-color: #514875;
+    color: #e2d5ff;
+}
+
+body.dark-mode .export-toggle:hover {
+    background: #4a426c;
+}
+
+body.dark-mode .export-menu {
+    background: #292640;
+    border-color: #494362;
+}
+
+body.dark-mode .export-menu button {
+    color: #d0cbe0;
+}
+
+body.dark-mode .export-menu button:hover {
+    background: #393354;
+    color: #c5b7ff;
+}
+
+body.dark-mode .export-divider {
+    background: #494362;
+}
+
+
+/* ===================================
+   RESPONSIVE
+=================================== */
+
+@media (max-width: 700px) {
+
+    .container {
+        padding: 10px;
+        gap: 10px;
+    }
+
+    .sidebar {
+        width: 180px;
+        min-width: 180px;
+        padding: 18px 12px;
+    }
+
+    .editor {
+        padding: 25px 18px;
+    }
+
+    .title-input {
+        font-size: 25px;
+    }
+
+    .save-status {
+        display: none;
+    }
+
+    .topbar-actions {
+        gap: 8px;
+    }
+
+    .export-toggle {
+        padding: 0 8px;
+        font-size: 11px;
+    }
+
+}
+
+
+/* ===================================
+   REDUCED MOTION
+=================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    body,
+    body::before,
+    body::after {
+        animation: none;
+    }
+
+}
+
+
+/* ===================================
+   NOTEZ SORT DROPDOWN
+=================================== */
+
+.sort-select {
+    width: 160px;
+    margin-top: 1px;
+    margin-bottom: 15px;
+    padding: 7px 10px;
+    border: 1px solid rgba(160, 130, 220, 0.25);
+    border-radius: 8px;
+    background: rgba(155, 125, 220, 0.07);
+    color: inherit;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    outline: none;
+}
+
+.sort-select option {
+    background: white;
+    color: #383047;
+}
+
+.dark-mode .sort-select option {
+    background: #211c30;
+    color: #eee8ff;
+}

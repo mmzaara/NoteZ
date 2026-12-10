@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>NoteZ - Your Personal Space</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- SIDEBAR -->
+
+        <aside class="sidebar">
+
+            <div class="brand">
+                <span class="brand-icon">Ν</span>
+                <h2>NoteZ</h2>
+            </div>
+
+            <p class="sidebar-label">WORKSPACE</p>
+
+            <button class="new-note">＋ New Note</button>
+
+            <div class="notes-section">
+
+                <p class="sidebar-label">YOUR NOTES</p>
+
+                <input
+                    type="text"
+                    class="search-input"
+                    placeholder="⌕ Search notes..."
+                >
+
+                <!-- SORT NOTES -->
+
+                <select class="sort-select">
+                    <option value="newest">Newest first</option>
+                    <option value="oldest">Oldest first</option>
+                    <option value="updated">Recently updated</option>
+                    <option value="pinned">Pinned first</option>
+                </select>
+
+                <div class="notes-list"></div>
+
+            </div>
+
+            <div class="sidebar-footer">
+                Made for your thoughts ♡
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+
+        <main class="main-content">
+
+            <!-- TOPBAR -->
+
+            <header class="topbar">
+
+                <span>My Workspace / Notes</span>
+
+                <div class="topbar-actions">
+
+                    <!-- EXPORT MENU -->
+
+                    <div class="export-container">
+
+                        <button
+                            type="button"
+                            class="export-toggle"
+                            id="exportToggle"
+                        >
+                            ↓ Export
+                        </button>
+
+                        <div class="export-menu" id="exportMenu">
+
+                            <button type="button" data-export="current-txt">
+                                Current note (.txt)
+                            </button>
+
+                            <button type="button" data-export="current-pdf">
+                                Current note (.pdf)
+                            </button>
+
+                            <div class="export-divider"></div>
+
+                            <button type="button" data-export="all-txt">
+                                All notes (.txt)
+                            </button>
+
+                            <button type="button" data-export="all-pdf">
+                                All notes (.pdf)
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- DARK MODE BUTTON -->
+
+                    <button
+                        type="button"
+                        class="theme-toggle"
+                        id="themeToggle"
+                        title="Toggle dark mode"
+                    >
+                        ☾
+                    </button>
+
+                </div>
+
+            </header>
+
+
+            <!-- EDITOR -->
+
+            <section class="editor">
+
+                <div class="editor-top">
+
+                    <span class="category">PERSONAL NOTE</span>
+
+                    <span class="save-status">
+                        ● All changes saved
+                    </span>
+
+                </div>
+
+
+                <input
+                    type="text"
+                    class="title-input"
+                    placeholder="Give your note a title..."
+                >
+
+
+                <!-- AUTOMATIC DATE -->
+
+                <p class="date"></p>
+
+
+                <!-- FORMATTING TOOLBAR -->
+
+                <div class="format-toolbar">
+
+                    <button type="button" data-command="bold" title="Bold">
+                        <b>B</b>
+                    </button>
+
+                    <button type="button" data-command="italic" title="Italic">
+                        <i>I</i>
+                    </button>
+
+                    <button type="button" data-command="underline" title="Underline">
+                        <u>U</u>
+                    </button>
+
+                    <span class="toolbar-divider"></span>
+
+                    <button type="button" data-command="h1">H1</button>
+
+                    <button type="button" data-command="h2">H2</button>
+
+                    <span class="toolbar-divider"></span>
+
+                    <button type="button" data-command="bulletList">
+                        • List
+                    </button>
+
+                </div>
+
+
+                <!-- TIPTAP EDITOR -->
+
+                <div class="note-content"></div>
+
+
+                <!-- EDITOR FOOTER -->
+
+                <div class="editor-footer">
+
+                    <span>Your thoughts, your space.</span>
+
+                    <span>Made with ♡</span>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <script type="module" src="script.js"></script>
+
+</body>
+
+</html>
