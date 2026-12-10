@@ -16,7 +16,7 @@ console.log("NoteZ is running!");
 // 1. BACKEND CONFIGURATION
 // ===================================
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "https://notez-y9fn.onrender.com";
 
 
 // ===================================
