@@ -28,7 +28,7 @@ app.add_middleware(
 
 
 # =================================
-# 3. DATABASE CONNECTION
+# 3. DATABASE CONFIGURATION
 # =================================
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -38,14 +38,39 @@ DATABASE_PATH = os.environ.get(
     os.path.join(BASE_DIR, "notes.db")
 )
 
+DATABASE_URL = os.environ.get("DATABASE_URL")
+
+USE_POSTGRES = bool(DATABASE_URL)
+
 
 def get_db_connection():
 
-    connection = sqlite3.connect(DATABASE_PATH)
+    if USE_POSTGRES:
 
-    connection.row_factory = sqlite3.Row
+        import psycopg
+        from psycopg.rows import dict_row
+
+        connection = psycopg.connect(
+            DATABASE_URL,
+            row_factory=dict_row
+        )
+
+    else:
+
+        connection = sqlite3.connect(DATABASE_PATH)
+
+        connection.row_factory = sqlite3.Row
 
     return connection
+
+
+def execute_query(cursor, query, parameters=()):
+
+    if USE_POSTGRES:
+
+        query = query.replace("?", "%s")
+
+    cursor.execute(query, parameters)
 
 
 # =================================
@@ -66,20 +91,44 @@ def initialize_database():
     connection = get_db_connection()
     cursor = connection.cursor()
 
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS notes (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            title TEXT NOT NULL,
-            content TEXT,
-            pinned INTEGER NOT NULL DEFAULT 0,
-            created_at TEXT,
-            updated_at TEXT
-        )
-    """)
+    if USE_POSTGRES:
 
-    cursor.execute("PRAGMA table_info(notes)")
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS notes (
+                id SERIAL PRIMARY KEY,
+                title TEXT NOT NULL,
+                content TEXT,
+                pinned INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT,
+                updated_at TEXT
+            )
+        """)
 
-    columns = [column["name"] for column in cursor.fetchall()]
+        cursor.execute("""
+            SELECT column_name
+            FROM information_schema.columns
+            WHERE table_schema = 'public'
+            AND table_name = 'notes'
+        """)
+
+        columns = [column["column_name"] for column in cursor.fetchall()]
+
+    else:
+
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS notes (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                content TEXT,
+                pinned INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT,
+                updated_at TEXT
+            )
+        """)
+
+        cursor.execute("PRAGMA table_info(notes)")
+
+        columns = [column["name"] for column in cursor.fetchall()]
 
     if "pinned" not in columns:
 
@@ -129,12 +178,16 @@ def initialize_database():
 
             updated_at = updated_at.replace(" ", "T") + "+00:00"
 
-        cursor.execute("""
+        execute_query(
+            cursor,
+            """
             UPDATE notes
             SET created_at = ?,
                 updated_at = ?
             WHERE id = ?
-        """, (created_at, updated_at, note["id"]))
+            """,
+            (created_at, updated_at, note["id"])
+        )
 
     connection.commit()
     connection.close()
@@ -238,7 +291,8 @@ def search_notes(q: str):
 
     search_term = f"%{q.strip()}%"
 
-    cursor.execute(
+    execute_query(
+        cursor,
         """
         SELECT * FROM notes
         WHERE LOWER(title) LIKE LOWER(?)
@@ -265,7 +319,8 @@ def get_note(note_id: int):
     connection = get_db_connection()
     cursor = connection.cursor()
 
-    cursor.execute(
+    execute_query(
+        cursor,
         "SELECT * FROM notes WHERE id = ?",
         (note_id,)
     )
@@ -296,31 +351,59 @@ def create_note(note: Note):
 
     current_time = get_current_time()
 
-    cursor.execute(
-        """
-        INSERT INTO notes (
-            title,
-            content,
-            pinned,
-            created_at,
-            updated_at
+    if USE_POSTGRES:
+
+        cursor.execute(
+            """
+            INSERT INTO notes (
+                title,
+                content,
+                pinned,
+                created_at,
+                updated_at
+            )
+            VALUES (%s, %s, %s, %s, %s)
+            RETURNING id
+            """,
+            (
+                note.title,
+                note.content,
+                int(note.pinned),
+                current_time,
+                current_time
+            )
         )
-        VALUES (?, ?, ?, ?, ?)
-        """,
-        (
-            note.title,
-            note.content,
-            int(note.pinned),
-            current_time,
-            current_time
+
+        new_id = cursor.fetchone()["id"]
+
+    else:
+
+        cursor.execute(
+            """
+            INSERT INTO notes (
+                title,
+                content,
+                pinned,
+                created_at,
+                updated_at
+            )
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (
+                note.title,
+                note.content,
+                int(note.pinned),
+                current_time,
+                current_time
+            )
         )
-    )
+
+        new_id = cursor.lastrowid
 
     connection.commit()
 
-    new_id = cursor.lastrowid
-
-    cursor.execute(
+    execute_query(
+        cursor,
         "SELECT * FROM notes WHERE id = ?",
         (new_id,)
     )
@@ -344,7 +427,8 @@ def update_note(note_id: int, updated_note: Note):
 
     current_time = get_current_time()
 
-    cursor.execute(
+    execute_query(
+        cursor,
         """
         UPDATE notes
         SET title = ?,
@@ -375,7 +459,8 @@ def update_note(note_id: int, updated_note: Note):
             detail="Note not found"
         )
 
-    cursor.execute(
+    execute_query(
+        cursor,
         "SELECT * FROM notes WHERE id = ?",
         (note_id,)
     )
@@ -401,7 +486,8 @@ def delete_note(note_id: int):
     connection = get_db_connection()
     cursor = connection.cursor()
 
-    cursor.execute(
+    execute_query(
+        cursor,
         "DELETE FROM notes WHERE id = ?",
         (note_id,)
     )
