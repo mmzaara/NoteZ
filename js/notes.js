@@ -296,7 +296,7 @@ context.titleInput.focus();
 
             console.error(error);
 
-            alert("Could not create note. Check your backend.");
+            alert("Could not create note. Please try again.");
 
         } finally {
 

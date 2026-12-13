@@ -7,10 +7,8 @@ import { setupSearchEvents } from "./search.js";
 import { createNotesManager } from "./notes.js";
 
 import {
-    API_URL,
     getNotesFromAPI,
     searchNotesInAPI,
-    createNoteInAPI,
     updateNoteInAPI,
     deleteNoteFromAPI
 } from "./api.js";
@@ -82,18 +80,6 @@ function getPlainText(html) {
 
 }
 
-
-function convertOldContent(content) {
-
-    const temporaryElement = document.createElement("div");
-
-    temporaryElement.textContent = content || "";
-
-    return "<p>" +
-        temporaryElement.innerHTML.replace(/\n/g, "<br>") +
-        "</p>";
-
-}
 
 
 // ===================================
@@ -193,75 +179,6 @@ function restoreLastActivityDate() {
         updateDate(latestDate);
 
     }
-
-}
-
-
-// ===================================
-// MIGRATE OLD LOCAL STORAGE NOTES
-// ===================================
-
-async function migrateOldNotes() {
-
-    const migrationKey = "notez-migrated-to-api";
-
-    if (localStorage.getItem(migrationKey) === "true") {
-        return;
-    }
-
-    let oldNotes = [];
-
-    try {
-
-        oldNotes = JSON.parse(
-            localStorage.getItem("notes")
-        ) || [];
-
-    } catch (error) {
-
-        console.error("Could not read old notes:", error);
-
-    }
-
-    if (!Array.isArray(oldNotes)) {
-        oldNotes = [];
-    }
-
-    for (const oldNote of oldNotes) {
-
-        const content = oldNote.contentIsHtml
-            ? (oldNote.content || "<p></p>")
-            : convertOldContent(oldNote.content);
-
-        const title = oldNote.title || "Untitled Note";
-
-        const alreadyExists = notes.some(function (serverNote) {
-
-            return (
-                serverNote.title === title &&
-                serverNote.content === content &&
-                Boolean(serverNote.pinned) === Boolean(oldNote.pinned)
-            );
-
-        });
-
-        if (alreadyExists) {
-            continue;
-        }
-
-        const migratedNote = await createNoteInAPI({
-
-            title: title,
-            content: content,
-            pinned: Boolean(oldNote.pinned)
-
-        });
-
-        notes.push(migratedNote);
-
-    }
-
-    localStorage.setItem(migrationKey, "true");
 
 }
 
@@ -724,7 +641,7 @@ setupEvents({
     openNote,
 
     // API FUNCTIONS
-    API_URL,
+    
     updateNoteInAPI,
     deleteNoteFromAPI,
 
@@ -746,7 +663,7 @@ setupEvents({
 
 async function initializeApp() {
 
-    setSaveStatus("● Connecting...", "saving");
+    setSaveStatus("● Loading notes...", "saving");
 
     try {
 
@@ -754,7 +671,6 @@ async function initializeApp() {
         notes = await getNotesFromAPI();
 
         // Migrate old browser notes
-        await migrateOldNotes();
 
         // Restore activity date
         restoreLastActivityDate();
@@ -802,18 +718,18 @@ async function initializeApp() {
 
         updateToolbar();
 
-    } catch (error) {
+   } catch (error) {
 
-        console.error("Backend connection error:", error);
+    console.error("Local storage error:", error);
 
-        setSaveStatus("● Backend connection failed", "unsaved");
+    setSaveStatus("● Could not load notes", "unsaved");
 
-        alert(
-            "Could not connect to NoteZ backend!\n\n" +
-            "Please check your internet connection and try again."
-        );
+    alert(
+        "Could not load your notes from this browser.\n\n" +
+        "Please check whether browser storage is available."
+    );
 
-    }
+}
 
 }
 

@@ -414,75 +414,32 @@ export function setupEvents(context) {
     });
 
 
-    // ===================================
-    // SAVE BEFORE LEAVING
-    // ===================================
+   // ===================================
+// SAVE BEFORE LEAVING
+// ===================================
 
-    window.addEventListener("beforeunload", function () {
+window.addEventListener("beforeunload", function () {
 
-        clearTimeout(context.saveTimer);
+    clearTimeout(context.saveTimer);
 
-        const selectedNote = context.notes.find(function (note) {
-            return note.id === context.selectedNoteId;
-        });
+    const selectedNote = context.notes.find(function (note) {
+        return note.id === context.selectedNoteId;
+    });
 
-        if (!selectedNote) return;
+    if (selectedNote) {
 
         selectedNote.title = context.titleInput.value;
 
         selectedNote.content = context.editor.getHTML();
 
-        const currentState = context.getNoteState(selectedNote);
+        selectedNote.updated_at = new Date().toISOString();
 
-        const hasChanges =
-            context.savedNoteStates.get(selectedNote.id) !== currentState;
+    }
 
-        if (!hasChanges) return;
+    localStorage.setItem(
+        "notez-notes",
+        JSON.stringify(context.notes)
+    );
 
-        fetch(`${context.API_URL}/notes/${selectedNote.id}`, {
-
-            method: "PUT",
-
-            headers: {
-                "Content-Type": "application/json"
-            },
-
-            body: JSON.stringify({
-
-                title: selectedNote.title,
-                content: selectedNote.content,
-                pinned: Boolean(selectedNote.pinned)
-
-            }),
-
-            keepalive: true
-
-        })
-
-        .then(function (response) {
-
-            if (!response.ok) {
-                throw new Error("Final save failed.");
-            }
-
-            return response.json();
-
-        })
-
-        .then(function (updatedNote) {
-
-            if (hasChanges && updatedNote.updated_at) {
-                context.updateDate(updatedNote.updated_at);
-            }
-
-        })
-
-        .catch(function (error) {
-
-            console.error("Final save failed:", error);
-
-        });
-
-    });
-
+});
 }

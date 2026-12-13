@@ -1,90 +1,84 @@
 
-export const API_URL = "https://notez-y9fn.onrender.com";
+const STORAGE_KEY = "notez-notes";
 
 // GET ALL NOTES
 export async function getNotesFromAPI() {
-    const response = await fetch(`${API_URL}/notes`);
-
-    if (!response.ok) {
-        throw new Error("Could not load notes.");
-    }
-
-    return await response.json();
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
 }
 
 // SEARCH NOTES
 export async function searchNotesInAPI(searchText) {
-    const response = await fetch(
-        `${API_URL}/notes/search?q=${encodeURIComponent(searchText)}`
-    );
+    const notes = await getNotesFromAPI();
 
-    if (!response.ok) {
-        throw new Error("Could not search notes.");
-    }
+    return notes.filter(function (note) {
+        const title = (note.title || "").toLowerCase();
+        const content = (note.content || "").toLowerCase();
 
-    return await response.json();
+        return (
+            title.includes(searchText.toLowerCase()) ||
+            content.includes(searchText.toLowerCase())
+        );
+    });
 }
 
 // CREATE NOTE
 export async function createNoteInAPI(note) {
-    const response = await fetch(`${API_URL}/notes`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            title: note.title,
-            content: note.content,
-            pinned: Boolean(note.pinned)
-        })
-    });
+    const notes = await getNotesFromAPI();
 
-    if (!response.ok) {
-        throw new Error("Could not create note.");
-    }
+    const now = new Date().toISOString();
 
-    return await response.json();
+    const newNote = {
+        id: Date.now(),
+        title: note.title || "Untitled Note",
+        content: note.content || "<p></p>",
+        pinned: Boolean(note.pinned),
+        created_at: now,
+        updated_at: now
+    };
+
+    notes.unshift(newNote);
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+
+    return newNote;
 }
 
 // UPDATE NOTE
 export async function updateNoteInAPI(note) {
-    const title = note.title.trim() || "Untitled Note";
+    const notes = await getNotesFromAPI();
 
-    const response = await fetch(`${API_URL}/notes/${note.id}`, {
-        method: "PUT",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            title: title,
-            content: note.content,
-            pinned: Boolean(note.pinned)
-        })
+    const index = notes.findIndex(function (item) {
+        return item.id === note.id;
     });
 
-    if (!response.ok) {
-        const errorDetails = await response.json();
-
-        console.error(
-            "Backend update error:",
-            JSON.stringify(errorDetails, null, 2)
-        );
-
-        throw new Error("Could not update note.");
+    if (index === -1) {
+        throw new Error("Could not find note.");
     }
 
-    return await response.json();
+    const updatedNote = {
+        ...notes[index],
+        title: note.title.trim() || "Untitled Note",
+        content: note.content,
+        pinned: Boolean(note.pinned),
+        updated_at: new Date().toISOString()
+    };
+
+    notes[index] = updatedNote;
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+
+    return updatedNote;
 }
 
 // DELETE NOTE
 export async function deleteNoteFromAPI(id) {
-    const response = await fetch(`${API_URL}/notes/${id}`, {
-        method: "DELETE"
+    const notes = await getNotesFromAPI();
+
+    const updatedNotes = notes.filter(function (note) {
+        return note.id !== id;
     });
 
-    if (!response.ok) {
-        throw new Error("Could not delete note.");
-    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedNotes));
 
-    return await response.json();
+    return { message: "Note deleted successfully." };
 }
