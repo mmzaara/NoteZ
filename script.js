@@ -1,4 +1,3 @@
-
 /* ===================================
    IMPORT LIBRARIES
 =================================== */
@@ -57,17 +56,18 @@ let isLoadingNote = false;
 
 let isCreatingNote = false;
 
+// Prevent overlapping note switches
+let isSwitchingNote = false;
+
 // Prevent simultaneous database updates
 let saveQueue = Promise.resolve();
 
-// Store the last successfully saved version of each note
+// Store the last successfully saved version
 const savedNoteStates = new Map();
 
 // Search variables
 let searchResults = null;
-
 let searchTimer = null;
-
 let searchRequestId = 0;
 
 
@@ -140,10 +140,11 @@ async function createNoteInAPI(note) {
 
 async function updateNoteInAPI(note) {
 
+    const title = note.title.trim() || "Untitled Note";
+
     const response = await fetch(
         `${API_URL}/notes/${note.id}`,
         {
-
             method: "PUT",
 
             headers: {
@@ -151,15 +152,22 @@ async function updateNoteInAPI(note) {
             },
 
             body: JSON.stringify({
-                title: note.title,
+                title: title,
                 content: note.content,
                 pinned: Boolean(note.pinned)
             })
-
         }
     );
 
     if (!response.ok) {
+
+        const errorDetails = await response.json();
+
+        console.error(
+            "Backend update error:",
+            JSON.stringify(errorDetails, null, 2)
+        );
+
         throw new Error("Could not update note.");
     }
 
@@ -256,7 +264,7 @@ function updateDate(timestamp) {
 }
 
 
-// Get the saved version of a note
+// GET SAVED VERSION OF A NOTE
 
 function getNoteState(note) {
 
@@ -271,7 +279,7 @@ function getNoteState(note) {
 }
 
 
-// Restore the previous activity date
+// RESTORE PREVIOUS ACTIVITY DATE
 
 function restoreLastActivityDate() {
 
@@ -351,8 +359,6 @@ async function migrateOldNotes() {
 
         const title = oldNote.title || "Untitled Note";
 
-        // Avoid importing exact duplicates
-
         const alreadyExists = notes.some(function (serverNote) {
 
             return (
@@ -431,16 +437,11 @@ function displayNotes(searchText = "", sourceNotes = notes) {
         ).getTime();
 
 
-        // NEWEST FIRST
-
         if (sortType === "newest") {
 
             return dateB - dateA;
 
         }
-
-
-        // OLDEST FIRST
 
         else if (sortType === "oldest") {
 
@@ -448,17 +449,11 @@ function displayNotes(searchText = "", sourceNotes = notes) {
 
         }
 
-
-        // RECENTLY UPDATED
-
         else if (sortType === "updated") {
 
             return updatedB - updatedA;
 
         }
-
-
-        // PINNED FIRST
 
         else if (sortType === "pinned") {
 
@@ -467,9 +462,7 @@ function displayNotes(searchText = "", sourceNotes = notes) {
                 Number(Boolean(a.pinned));
 
             if (pinDifference !== 0) {
-
                 return pinDifference;
-
             }
 
             return dateB - dateA;
@@ -488,15 +481,11 @@ function displayNotes(searchText = "", sourceNotes = notes) {
         noteElement.classList.add("note-item");
 
         if (note.id === selectedNoteId) {
-
             noteElement.classList.add("active");
-
         }
 
         if (note.pinned) {
-
             noteElement.classList.add("pinned");
-
         }
 
         noteElement.innerHTML = `
@@ -570,7 +559,6 @@ const editor = new Editor({
 
     element: noteContent,
 
-    // Start with editing disabled
     editable: false,
 
     extensions: [
@@ -591,7 +579,7 @@ const editor = new Editor({
 
     onUpdate: function () {
 
-        if (!isLoadingNote) {
+        if (!isLoadingNote && !isCreatingNote) {
             saveCurrentNote();
         }
 
@@ -616,15 +604,9 @@ const editor = new Editor({
 
 function setNoteEditorEnabled(enabled) {
 
-    // Enable or disable the editor
-
     editor.setEditable(enabled);
 
-    // Enable or disable title input
-
     titleInput.disabled = !enabled;
-
-    // Enable or disable formatting buttons
 
     const buttons = formatToolbar.querySelectorAll("button");
 
@@ -656,7 +638,7 @@ function setEmptyStateMode(enabled) {
 }
 
 
-// Initially show the welcome screen
+// Initially show welcome screen
 
 setEmptyStateMode(true);
 
@@ -671,28 +653,43 @@ function openNote(id) {
         return note.id === id;
     });
 
+console.log("========== OPEN NOTE ==========");
+console.log("Clicked ID:", id);
+console.log("Selected note:", selectedNote);
+console.log("All notes:", notes);
+
     if (!selectedNote) return;
 
+    // Cancel any pending autosave
     clearTimeout(saveTimer);
 
     selectedNoteId = id;
 
-    // Hide welcome screen
-
     setEmptyStateMode(false);
-
-    // Enable editing when a note is opened
 
     setNoteEditorEnabled(true);
 
+    // Prevent editor updates from triggering autosave
     isLoadingNote = true;
 
+    console.log("Selected note title:", selectedNote.title);
+console.log("Title input element:", titleInput);
+console.log("Title input before assignment:", titleInput.value);
+
     titleInput.value = selectedNote.title || "";
+    
+    console.log("TITLE RIGHT AFTER ASSIGNMENT:", titleInput.value);
+
 
     editor.commands.setContent(
         selectedNote.content || "<p></p>",
         false
     );
+
+    console.log("========== AFTER LOADING ==========");
+console.log("Title in input:", titleInput.value);
+console.log("Content in editor:", editor.getHTML());
+console.log("Selected note ID:", selectedNoteId);
 
     isLoadingNote = false;
 
@@ -711,11 +708,16 @@ function openNote(id) {
 
 function saveCurrentNote() {
 
+    // Do not save during note creation or loading
+    if (isLoadingNote || isCreatingNote) return;
+
+    const noteId = selectedNoteId;
+
     const selectedNote = notes.find(function (note) {
-        return note.id === selectedNoteId;
+        return note.id === noteId;
     });
 
-    if (!selectedNote || isLoadingNote) return;
+    if (!selectedNote) return;
 
     selectedNote.title = titleInput.value;
 
@@ -727,9 +729,25 @@ function saveCurrentNote() {
 
     updateNotePreview(selectedNote);
 
+    // Remember the correct note ID
     saveTimer = setTimeout(function () {
 
-        saveNoteToBackend(selectedNote);
+        // Make sure the same note is still open
+        if (
+            selectedNoteId !== noteId ||
+            isCreatingNote ||
+            isLoadingNote
+        ) {
+            return;
+        }
+
+        const latestNote = notes.find(function (note) {
+            return note.id === noteId;
+        });
+
+        if (!latestNote) return;
+
+        saveNoteToBackend(latestNote);
 
     }, 800);
 
@@ -752,30 +770,37 @@ function saveNoteToBackend(note) {
 
         if (!latestNote) return;
 
-        const currentState = getNoteState(latestNote);
+        // Capture the latest version when this save runs
+        const noteSnapshot = {
 
-        const hasChanges =
-            savedNoteStates.get(noteId) !== currentState;
+            id: latestNote.id,
+            title: latestNote.title,
+            content: latestNote.content,
+            pinned: Boolean(latestNote.pinned)
+
+        };
+
+        const currentState = getNoteState(noteSnapshot);
+
+        // Skip unchanged notes
+        if (savedNoteStates.get(noteId) === currentState) {
+            return;
+        }
 
         try {
 
-            const updatedNote = await updateNoteInAPI(latestNote);
+            const updatedNote = await updateNoteInAPI(noteSnapshot);
 
-            savedNoteStates.set(
-                noteId,
-                getNoteState(latestNote)
-            );
+            savedNoteStates.set(noteId, currentState);
 
-            if (hasChanges && updatedNote.updated_at) {
+            latestNote.updated_at = updatedNote.updated_at;
 
+            if (updatedNote.updated_at) {
                 updateDate(updatedNote.updated_at);
-
             }
 
             if (selectedNoteId === noteId) {
-
                 setSaveStatus("● All changes saved", "saved");
-
             }
 
         } catch (error) {
@@ -783,9 +808,7 @@ function saveNoteToBackend(note) {
             console.error("Save error:", error);
 
             if (selectedNoteId === noteId) {
-
                 setSaveStatus("● Save failed", "unsaved");
-
             }
 
         }
@@ -805,12 +828,21 @@ async function flushPendingSave() {
 
     clearTimeout(saveTimer);
 
+    const noteId = selectedNoteId;
+
     const selectedNote = notes.find(function (note) {
-        return note.id === selectedNoteId;
+        return note.id === noteId;
     });
 
-    if (!selectedNote) return;
+    if (!selectedNote) {
 
+        await saveQueue;
+
+        return;
+
+    }
+
+    // Capture the current editor content for the OLD note
     selectedNote.title = titleInput.value;
 
     selectedNote.content = editor.getHTML();
@@ -830,8 +862,7 @@ async function flushPendingSave() {
 
 async function createNewNote() {
 
-    // Prevent duplicate note creation
-
+    // Prevent duplicate creation
     if (isCreatingNote) return;
 
     isCreatingNote = true;
@@ -842,10 +873,12 @@ async function createNewNote() {
         emptyNewNoteButton.disabled = true;
     }
 
+    // Cancel any pending autosave
+    clearTimeout(saveTimer);
+
     try {
 
         // Save the current note before creating another
-
         await flushPendingSave();
 
         const newNote = await createNoteInAPI({
@@ -856,6 +889,7 @@ async function createNewNote() {
 
         });
 
+        // Add the new blank note
         notes.unshift(newNote);
 
         savedNoteStates.set(
@@ -866,7 +900,6 @@ async function createNewNote() {
         updateDate(newNote.created_at || newNote.updated_at);
 
         // Clear search
-
         clearTimeout(searchTimer);
 
         searchRequestId++;
@@ -875,9 +908,13 @@ async function createNewNote() {
 
         searchResults = null;
 
-        // Open the newly created note
-
+        // Open the new note while autosave is locked
         openNote(newNote.id);
+
+        // Make sure the editor is blank
+        titleInput.value = "Untitled Note";
+
+        editor.commands.setContent("<p></p>", false);
 
         titleInput.focus();
 
@@ -930,7 +967,7 @@ notesList.addEventListener("click", async function (event) {
     if (!clickedNote) return;
 
     const noteId = Number(clickedNote.dataset.id);
-
+    console.log("SIDEBAR CLICKED ID:", noteId);
 
     // PIN OR UNPIN
 
@@ -960,9 +997,7 @@ notesList.addEventListener("click", async function (event) {
             );
 
             if (updatedNote.updated_at) {
-
                 updateDate(updatedNote.updated_at);
-
             }
 
         } catch (error) {
@@ -1021,13 +1056,9 @@ notesList.addEventListener("click", async function (event) {
                     const remainingNotes = searchResults || notes;
 
                     if (remainingNotes.length > 0) {
-
                         openNote(remainingNotes[0].id);
-
                     } else {
-
                         openNote(notes[0].id);
-
                     }
 
                 } else {
@@ -1040,11 +1071,7 @@ notesList.addEventListener("click", async function (event) {
 
                     isLoadingNote = false;
 
-                    // Disable editor because no notes remain
-
                     setNoteEditorEnabled(false);
-
-                    // Show welcome screen again
 
                     setEmptyStateMode(true);
 
@@ -1062,8 +1089,6 @@ notesList.addEventListener("click", async function (event) {
 
             }
 
-            // Deleting a note does NOT update the date
-
         } catch (error) {
 
             console.error(error);
@@ -1079,11 +1104,23 @@ notesList.addEventListener("click", async function (event) {
 
     // OPEN ANOTHER NOTE
 
-    if (noteId === selectedNoteId) return;
+    if (noteId === selectedNoteId || isSwitchingNote) {
+        return;
+    }
 
-    await flushPendingSave();
+    isSwitchingNote = true;
 
-    openNote(noteId);
+    try {
+        await flushPendingSave();
+
+        openNote(noteId);
+
+    } catch (error) {
+        console.error("Could not switch notes:", error);
+
+    } finally {
+        isSwitchingNote = false;
+    }
 
 });
 
@@ -1111,9 +1148,6 @@ searchInput.addEventListener("input", function () {
 
     const requestId = ++searchRequestId;
 
-
-    // Empty search: show all notes
-
     if (!searchText) {
 
         searchResults = null;
@@ -1124,22 +1158,15 @@ searchInput.addEventListener("input", function () {
 
     }
 
-
-    // Wait until the user stops typing
-
     searchTimer = setTimeout(async function () {
 
         try {
 
             const results = await searchNotesInAPI(searchText);
 
-            // Ignore outdated search responses
-
             if (requestId !== searchRequestId) {
                 return;
             }
-
-            // Use fresh backend results
 
             searchResults = results;
 
@@ -1152,8 +1179,6 @@ searchInput.addEventListener("input", function () {
             if (requestId !== searchRequestId) {
                 return;
             }
-
-            // Fallback to local search
 
             searchResults = null;
 
@@ -1245,8 +1270,6 @@ formatToolbar.addEventListener("click", function (event) {
     const button = event.target.closest("button");
 
     if (!button) return;
-
-    // Do nothing if no note is selected
 
     if (selectedNoteId === null || button.disabled) {
         return;
@@ -1724,27 +1747,19 @@ exportMenu.addEventListener("click", async function (event) {
     try {
 
         if (action === "current-txt") {
-
             await exportCurrentTXT();
-
         }
 
         else if (action === "current-pdf") {
-
             await exportCurrentPDF();
-
         }
 
         else if (action === "all-txt") {
-
             await exportAllTXT();
-
         }
 
         else if (action === "all-pdf") {
-
             await exportAllPDF();
-
         }
 
     } catch (error) {
@@ -1763,9 +1778,7 @@ exportMenu.addEventListener("click", async function (event) {
 document.addEventListener("click", function (event) {
 
     if (!event.target.closest(".export-container")) {
-
         exportMenu.classList.remove("show");
-
     }
 
 });
@@ -1781,23 +1794,16 @@ async function initializeApp() {
 
     try {
 
-        // Load notes from the hosted database
-
+        // Load notes from hosted database
         notes = await getNotesFromAPI();
 
-
         // Migrate old browser notes
-
         await migrateOldNotes();
 
-
-        // Restore the last note activity date
-
+        // Restore activity date
         restoreLastActivityDate();
 
-
         // Remember saved versions
-
         notes.forEach(function (note) {
 
             savedNoteStates.set(
@@ -1807,18 +1813,12 @@ async function initializeApp() {
 
         });
 
-
         // Sort newest notes first
-
         notes.sort(function (a, b) {
-
             return b.id - a.id;
-
         });
 
-
         displayNotes();
-
 
         if (notes.length > 0) {
 
@@ -1827,8 +1827,6 @@ async function initializeApp() {
         } else {
 
             selectedNoteId = null;
-
-            // Disable editor when there are no notes
 
             setNoteEditorEnabled(false);
 
@@ -1839,8 +1837,6 @@ async function initializeApp() {
             editor.commands.setContent("<p></p>", false);
 
             isLoadingNote = false;
-
-            // Show welcome screen
 
             setEmptyStateMode(true);
 
@@ -1904,8 +1900,8 @@ window.addEventListener("beforeunload", function () {
     const hasChanges =
         savedNoteStates.get(selectedNote.id) !== currentState;
 
-
-    // Best-effort final save
+    // Save only if something actually changed
+    if (!hasChanges) return;
 
     fetch(`${API_URL}/notes/${selectedNote.id}`, {
 
@@ -1940,9 +1936,7 @@ window.addEventListener("beforeunload", function () {
     .then(function (updatedNote) {
 
         if (hasChanges && updatedNote.updated_at) {
-
             updateDate(updatedNote.updated_at);
-
         }
 
     })
