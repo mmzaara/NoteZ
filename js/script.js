@@ -1,6 +1,4 @@
-// ===================================
-// IMPORT MODULES
-// ===================================
+// ========== IMPORT MODULES ============
 
 import { setupEvents } from "./events.js";
 import { setupSearchEvents } from "./search.js";
@@ -18,10 +16,7 @@ import { createPDFManager } from "./pdf.js";
 
 console.log("NoteZ is running!");
 
-
-// ===================================
 // SELECT HTML ELEMENTS
-// ===================================
 
 const newNoteButton = document.querySelector(".new-note");
 const notesList = document.querySelector(".notes-list");
@@ -42,9 +37,7 @@ const editorContainer = document.querySelector(".editor");
 const emptyNewNoteButton = document.querySelector(".empty-new-note");
 
 
-// ===================================
 // STORE NOTES AND APP STATE
-// ===================================
 
 let notes = [];
 
@@ -66,9 +59,7 @@ let searchTimer = null;
 let searchRequestId = 0;
 
 
-// ===================================
 // CONTENT CONVERSION
-// ===================================
 
 function getPlainText(html) {
 
@@ -80,11 +71,7 @@ function getPlainText(html) {
 
 }
 
-
-
-// ===================================
 // SAVE STATUS
-// ===================================
 
 function setSaveStatus(message, className) {
 
@@ -94,10 +81,7 @@ function setSaveStatus(message, className) {
 
 }
 
-
-// ===================================
 // ACTIVITY DATE
-// ===================================
 
 function updateDate(timestamp) {
 
@@ -121,10 +105,7 @@ function updateDate(timestamp) {
 
 }
 
-
-// ===================================
 // GET SAVED NOTE STATE
-// ===================================
 
 function getNoteState(note) {
 
@@ -139,9 +120,7 @@ function getNoteState(note) {
 }
 
 
-// ===================================
 // RESTORE ACTIVITY DATE
-// ===================================
 
 function restoreLastActivityDate() {
 
@@ -182,10 +161,7 @@ function restoreLastActivityDate() {
 
 }
 
-
-// ===================================
 // DISPLAY NOTES
-// ===================================
 
 function displayNotes(searchText = "", sourceNotes = notes) {
 
@@ -313,9 +289,7 @@ filteredNotes.sort(function (a, b) {
 }
 
 
-// ===================================
 // UPDATE SIDEBAR PREVIEW
-// ===================================
 
 function updateNotePreview(note) {
 
@@ -336,9 +310,7 @@ function updateNotePreview(note) {
 }
 
 
-// ===================================
 // ENABLE / DISABLE NOTE EDITOR
-// ===================================
 
 function setNoteEditorEnabled(enabled) {
 
@@ -357,9 +329,7 @@ function setNoteEditorEnabled(enabled) {
 }
 
 
-// ===================================
 // EMPTY STATE VISIBILITY
-// ===================================
 
 function setEmptyStateMode(enabled) {
 
@@ -370,10 +340,7 @@ function setEmptyStateMode(enabled) {
 
 }
 
-
-// ===================================
 // UPDATE TOOLBAR APPEARANCE
-// ===================================
 
 function updateToolbar() {
 
@@ -418,9 +385,7 @@ function updateToolbar() {
 }
 
 
-// ===================================
 // INITIALIZE TIPTAP EDITOR
-// ===================================
 
 let notesManager;
 
@@ -437,9 +402,7 @@ let editor = createNoteEditor(
 );
 
 
-// ===================================
 // INITIALIZE NOTES MANAGER
-// ===================================
 
 notesManager = createNotesManager({
 
@@ -498,9 +461,7 @@ const {
 } = notesManager;
 
 
-// ===================================
 // INITIALIZE PDF MANAGER
-// ===================================
 
 const pdfManager = createPDFManager({
 
@@ -517,9 +478,7 @@ const pdfManager = createPDFManager({
 });
 
 
-// ===================================
 // SETUP SEARCH EVENTS
-// ===================================
 
 setupSearchEvents({
 
@@ -560,9 +519,7 @@ setupSearchEvents({
 });
 
 
-// ===================================
 // SETUP ALL OTHER EVENTS
-// ===================================
 
 setupEvents({
 
@@ -657,9 +614,7 @@ setupEvents({
 });
 
 
-// ===================================
 // INITIALIZE APPLICATION
-// ===================================
 
 async function initializeApp() {
 
@@ -734,9 +689,7 @@ async function initializeApp() {
 }
 
 
-// ===================================
 // START APPLICATION
-// ===================================
 
 if (document.readyState === "loading") {
 

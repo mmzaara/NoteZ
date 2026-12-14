@@ -1,13 +1,8 @@
-// ===================================
-// SEARCH AND SORT EVENTS
-// ===================================
+// ============== SEARCH AND SORT EVENTS =============
 
 export function setupSearchEvents(context) {
 
-
-    // ===================================
     // BACKEND SEARCH
-    // ===================================
 
     context.searchInput.addEventListener("input", function () {
 
@@ -61,10 +56,7 @@ export function setupSearchEvents(context) {
 
     });
 
-
-    // ===================================
     // SORT NOTES
-    // ===================================
 
     context.sortSelect.addEventListener("change", function () {
 

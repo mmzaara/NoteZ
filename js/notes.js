@@ -11,9 +11,7 @@ export function createNotesManager(context) {
     let isOpeningNote = false;
 
 
-    // ===================================
     // OPEN AN EXISTING NOTE
-    // ===================================
 
     async function openNote(id) {
 
@@ -86,9 +84,7 @@ export function createNotesManager(context) {
     }
 
 
-    // ===================================
     // SAVE CURRENT NOTE
-    // ===================================
 
     function saveCurrentNote() {
 
@@ -136,9 +132,7 @@ export function createNotesManager(context) {
     }
 
 
-    // ===================================
     // SAVE NOTE TO BACKEND
-    // ===================================
 
     function saveNoteToBackend(note) {
 
@@ -203,9 +197,7 @@ export function createNotesManager(context) {
     }
 
 
-    // ===================================
     // FLUSH PENDING SAVE
-    // ===================================
 
     async function flushPendingSave() {
 
@@ -234,9 +226,7 @@ export function createNotesManager(context) {
     }
 
 
-    // ===================================
     // CREATE A NEW NOTE
-    // ===================================
 
     async function createNewNote() {
 
@@ -313,9 +303,7 @@ context.titleInput.focus();
     }
 
 
-    // ===================================
     // MAKE FUNCTIONS AVAILABLE TO SCRIPT.JS
-    // ===================================
 
     return {
         openNote,

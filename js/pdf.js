@@ -1,20 +1,14 @@
-// ===================================
-// IMPORT PDF LIBRARY
-// ===================================
+// ========= IMPORT PDF LIBRARY ===========
 
 import { jsPDF } from "https://esm.sh/jspdf@2.5.2";
 
 
-// ===================================
 // CREATE PDF MANAGER
-// ===================================
 
 export function createPDFManager(context) {
 
 
-    // ===================================
     // PREPARE EXPORT
-    // ===================================
 
     async function prepareExport() {
 
@@ -23,9 +17,7 @@ export function createPDFManager(context) {
     }
 
 
-    // ===================================
     // CONVERT HTML TO TEXT
-    // ===================================
 
     function getExportText(html) {
 
@@ -90,9 +82,7 @@ export function createPDFManager(context) {
     }
 
 
-    // ===================================
     // DOWNLOAD TEXT FILE
-    // ===================================
 
     function downloadTextFile(content, filename) {
 
@@ -124,9 +114,7 @@ export function createPDFManager(context) {
     }
 
 
-    // ===================================
     // EXPORT CURRENT NOTE AS TXT
-    // ===================================
 
     async function exportCurrentTXT() {
 
@@ -161,9 +149,7 @@ export function createPDFManager(context) {
     }
 
 
-    // ===================================
     // EXPORT ALL NOTES AS TXT
-    // ===================================
 
     async function exportAllTXT() {
 
@@ -195,9 +181,7 @@ export function createPDFManager(context) {
     }
 
 
-    // ===================================
     // ADD TEXT TO PDF
-    // ===================================
 
     function addPDFText(doc, text, x, y, maxWidth, fontSize) {
 
@@ -231,9 +215,7 @@ export function createPDFManager(context) {
     }
 
 
-    // ===================================
     // CREATE PDF
-    // ===================================
 
     function exportPDF(notesToExport, filename) {
 
@@ -337,9 +319,7 @@ export function createPDFManager(context) {
     }
 
 
-    // ===================================
     // EXPORT CURRENT NOTE AS PDF
-    // ===================================
 
     async function exportCurrentPDF() {
 
@@ -366,9 +346,7 @@ export function createPDFManager(context) {
     }
 
 
-    // ===================================
     // EXPORT ALL NOTES AS PDF
-    // ===================================
 
     async function exportAllPDF() {
 
@@ -387,9 +365,7 @@ export function createPDFManager(context) {
     }
 
 
-    // ===================================
     // RETURN EXPORT FUNCTIONS
-    // ===================================
 
     return {
 

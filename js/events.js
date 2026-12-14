@@ -1,13 +1,10 @@
-// ===================================
-// SETUP EVENTS
-// ===================================
+// ========== SETUP EVENTS ===========
+
 
 export function setupEvents(context) {
 
 
-    // ===================================
     // DARK MODE
-    // ===================================
 
     const savedTheme = localStorage.getItem("notez-theme");
 
@@ -48,9 +45,7 @@ export function setupEvents(context) {
     });
 
 
-    // ===================================
     // NEW NOTE BUTTON EVENTS
-    // ===================================
 
     context.newNoteButton.addEventListener(
         "click",
@@ -263,9 +258,7 @@ export function setupEvents(context) {
     });
 
 
-    // ===================================
-    // TITLE INPUT EVENT
-    // ===================================
+ // TITLE INPUT EVENT
 
     context.titleInput.addEventListener("input", function () {
 
@@ -274,9 +267,7 @@ export function setupEvents(context) {
     });
 
 
-    // ===================================
-    // FORMATTING TOOLBAR EVENTS
-    // ===================================
+ // FORMATTING TOOLBAR EVENTS
 
     context.formatToolbar.addEventListener("mousedown", function (event) {
 
@@ -343,9 +334,7 @@ export function setupEvents(context) {
     });
 
 
-    // ===================================
-    // EXPORT MENU EVENTS
-    // ===================================
+// EXPORT MENU EVENTS
 
     context.exportToggle.addEventListener("click", function (event) {
 
@@ -414,9 +403,7 @@ export function setupEvents(context) {
     });
 
 
-   // ===================================
 // SAVE BEFORE LEAVING
-// ===================================
 
 window.addEventListener("beforeunload", function () {
 
@@ -442,4 +429,30 @@ window.addEventListener("beforeunload", function () {
     );
 
 });
+
+// MOBILE SIDEBAR
+
+const mobileMenuToggle = document.getElementById("mobileMenuToggle");
+const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+const sidebar = document.querySelector(".sidebar");
+
+// OPEN SIDEBAR
+
+mobileMenuToggle.addEventListener("click", function () {
+
+    sidebar.classList.add("mobile-open");
+    sidebarBackdrop.classList.add("show");
+
+});
+
+// CLOSE SIDEBAR
+
+sidebarBackdrop.addEventListener("click", function () {
+
+    sidebar.classList.remove("mobile-open");
+    sidebarBackdrop.classList.remove("show");
+
+});
+
+
 }
